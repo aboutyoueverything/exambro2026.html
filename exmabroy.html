@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8fafc">
+<title>Exambro</title>
+<style>
+:root{--blue:#2563eb;--navy:#14213d;--muted:#64748b;--line:#dbe3ef;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033}
+.app{max-width:520px;min-height:100vh;margin:auto;background:#fff;display:flex;flex-direction:column;box-shadow:0 0 30px #0f172a0d}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px 20px;display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:#e8efff;color:var(--blue);display:grid;place-items:center;font-size:23px;font-weight:800}
+.brand{font-weight:800;letter-spacing:.08em;color:var(--navy)}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+main{padding:24px 20px;flex:1}.welcome{text-align:center;padding:18px 4px 22px}.shield{font-size:35px}.welcome h1{font-size:24px;margin:8px 0 6px;color:var(--navy)}.welcome p{font-size:14px;color:var(--muted);margin:0}
+label{display:block;font-weight:700;font-size:13px;margin:16px 0 8px}
+input[type=url],input[type=text]{width:100%;padding:15px;border:1px solid var(--line);border-radius:12px;font-size:15px;outline:none;background:#fff}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2563eb18}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:white;width:100%;margin-top:14px}.secondary{background:#eaf0ff;color:#1d4ed8;width:100%;margin-top:10px}.ghost{background:#f1f5f9;color:#334155}
+.note{font-size:12px;line-height:1.5;color:#94a3b8;margin-top:15px;text-align:center}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hidden{display:none!important}
+footer{border-top:1px solid var(--line);padding:13px 18px;display:flex;justify-content:center;gap:10px;color:#94a3b8;font-size:12px}
+#examView{padding:0;display:flex;flex-direction:column;min-height:70vh}
+.exambar{background:var(--navy);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+#frame{width:100%;height:65vh;border:0;background:#fff}
+#frameHint{padding:18px;font-size:13px;color:var(--muted);line-height:1.5}
+.demo-question{font-size:16px;line-height:1.6}.demo-option{padding:11px;border:1px solid var(--line);border-radius:10px;margin-top:9px}
+.small{font-size:12px;color:var(--muted)}
+#scanStatus{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">E</div><div><div class="brand">EXAMBRO</div><div class="sub">Sistem akses ujian</div></div></header>
+<main>
+<section id="home">
+ <div class="welcome"><div class="shield">🛡️</div><h1>Selamat Datang</h1><p>Masukkan tautan ujian atau pindai QR / barcode untuk melanjutkan.</p></div>
+ <label for="examUrl">Link Ujian</label>
+ <input id="examUrl" type="url" placeholder="https://contoh.com/ujian" autocomplete="url">
+ <button class="primary" id="startBtn">MULAI UJIAN</button>
+ <button class="secondary" id="scanBtn">▦ &nbsp; Pindai QR / Barcode</button>
+ <input id="qrFile" type="file" accept="image/*" class="hidden">
+ <div id="scanStatus"></div>
+ <div class="card">
+  <div class="row"><strong>Mode demonstrasi</strong><span class="small">Tanpa link eksternal</span></div>
+  <p class="small">Coba tampilan halaman ujian contoh dan fitur salin pada teks demo.</p>
+  <button class="ghost" id="demoBtn">Buka Soal Demo</button>
+ </div>
+ <p class="note">Gunakan hanya tautan ujian yang kamu punya izin untuk akses. Beberapa situs melarang tampil di dalam frame; jika begitu, buka tautan di tab baru.</p>
+</section>
+<section id="examView" class="hidden">
+ <div class="exambar"><strong>EXAMBRO · UJIAN</strong><button class="ghost" id="homeBtn">Keluar</button></div>
+ <div id="demoContent" class="hidden" style="padding:20px">
+  <div class="small">CONTOH SOAL · DEMO</div>
+  <h2 style="font-size:19px">Latihan Pengetahuan Umum</h2>
+  <p class="demo-question" id="demoText">Berapakah hasil dari 12 × 8?</p>
+  <div class="demo-option">A. 84</div><div class="demo-option">B. 96</div><div class="demo-option">C. 108</div><div class="demo-option">D. 112</div>
+  <button class="secondary" id="copyDemoBtn">Salin teks soal demo</button>
+  <p class="small">Tombol salin hanya tersedia untuk konten demonstrasi di halaman ini.</p>
+ </div>
+ <iframe id="frame" class="hidden" referrerpolicy="no-referrer"></iframe>
+ <div id="frameHint" class="hidden"></div>
+</section>
+</main>
+<footer>EXAMBRO WEB · PROTOTIPE UJI COBA</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function validUrl(raw){try{const u=new URL(raw);return ['http:','https:'].includes(u.protocol)&&!!u.hostname?u:null}catch{return null}}
+function showExam(){ $('home').classList.add('hidden');$('examView').classList.remove('hidden'); }
+function goHome(){ $('examView').classList.add('hidden');$('home').classList.remove('hidden');$('frame').src='about:blank'; }
+function openUrl(raw){
+ const u=validUrl(raw);
+ if(!u){alert('Masukkan link web yang valid dengan http:// atau https://');return}
+ showExam();$('demoContent').classList.add('hidden');$('frame').classList.remove('hidden');
+ $('frameHint').classList.remove('hidden');
+ $('frameHint').innerHTML='Sedang mencoba membuka tautan. Jika halaman tidak tampil karena situs menolak iframe, gunakan tombol <b>Buka di tab baru</b>. <button class="secondary" id="newTabBtn">Buka di tab baru</button>';
+ $('newTabBtn').onclick=()=>window.open(u.href,'_blank','noopener');
+ $('frame').src=u.href;
+}
+$('startBtn').onclick=()=>openUrl($('examUrl').value.trim());
+$('examUrl').addEventListener('keydown',e=>{if(e.key==='Enter')openUrl($('examUrl').value.trim())});
+$('homeBtn').onclick=goHome;
+$('demoBtn').onclick=()=>{showExam();$('frame').classList.add('hidden');$('frameHint').classList.add('hidden');$('demoContent').classList.remove('hidden')};
+$('copyDemoBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('demoText').innerText);$('copyDemoBtn').innerText='Tersalin ✓'}catch{alert('Izin salin tidak tersedia di browser ini.')}};
+$('scanBtn').onclick=()=>{$('qrFile').click()};
+$('qrFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(!('BarcodeDetector' in window)){$('scanStatus').textContent='Pemindaian gambar belum didukung browser ini. Coba Chrome terbaru atau ketik link secara manual.';return}
+ try{const bitmap=await createImageBitmap(f);const detector=new BarcodeDetector({formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e']});const codes=await detector.detect(bitmap);
+ if(!codes.length){$('scanStatus').textContent='QR/barcode tidak ditemukan. Coba gambar yang lebih jelas.';return}
+ const value=codes[0].rawValue;$('examUrl').value=value;$('scanStatus').textContent='Kode terbaca.';
+ if(validUrl(value))openUrl(value);else $('scanStatus').textContent='Kode terbaca, tetapi isinya bukan link HTTP/HTTPS.';
+ }catch(err){$('scanStatus').textContent='Tidak dapat membaca gambar QR di perangkat ini.'}
+};
+</script>
+</body>
+  </html>
